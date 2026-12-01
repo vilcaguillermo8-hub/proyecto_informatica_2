@@ -15,6 +15,7 @@
 // Interpretacion de una linea recibida (funcion interna de este archivo).
 
 // Textos de las ordenes. `static const` = constantes que solo usa este archivo.
+static const char PREFIJO_CMD[]    = "CMD:";
 static const char TEXTO_UMBRAL[] = "CMD:UMBRAL=";
 static const char TEXTO_RESET[]  = "CMD:RESET";
 static const char TEXTO_PARO[]     = "CMD:PARO";
