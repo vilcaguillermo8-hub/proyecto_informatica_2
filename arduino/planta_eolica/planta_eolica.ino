@@ -54,7 +54,12 @@ void setup() {
   comunicacion.iniciar();
   sensorAmbiente.iniciar();
   maquina.iniciar();
-  pantalla.iniciar();                 // si no hay OLED conectada devuelve false y se sigue sin ella
+ Serial.print(F("Libre antes: "));
+Serial.println(memoriaLibre());
+bool oledOk = pantalla.iniciar();
+Serial.println(oledOk ? F("OLED: OK") : F("OLED: NO INICIO"));
+Serial.print(F("Libre despues: "));
+Serial.println(memoriaLibre());
 }
 
 /*
