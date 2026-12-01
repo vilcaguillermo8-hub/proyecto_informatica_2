@@ -1,9 +1,11 @@
 /**
  * Serie.pde
  * Aca conecto Processing con el Arduino de la carpeta arduino/planta_eolica
- * El Arduino manda una trama por segundo con ocho datos
- * De momento solo uso cuatro: HUM, VTO, POT y TMP
- * Los otros datos (V, I, EST y ENE) se descartan hasta que los necesitemos
+ * El Arduino manda una trama por segundo con diez datos
+ * HUM, VTO, POT y TMP son obligatorios (alimentan los cuatro sensores)
+ * V, I, EST, ENE, UMB y PAR son opcionales: si faltan, se queda el ultimo valor
+ * Tambien llegan lineas ACK:<orden> y ERR:<orden>, que son las respuestas del
+ * Arduino a las ordenes de ControlPlanta.pde
  * Si dejan de llegar tramas, la simulacion sigue funcionando como respaldo
  */
 
@@ -17,6 +19,14 @@ float humedadSerie = 0.0;
 float vientoSerie = 0.0;
 float potenciaSerieMw = 0.0;
 float temperaturaSerie = 0.0;
+
+// Datos que el Arduino manda ademas de los cuatro sensores
+float tensionSerieV = 0.0;
+float corrienteSerieMa = 0.0;
+int estadoSerie = 0;            // 0 ESPERA, 1 GENERANDO, 2 DERIVACION, 3 PROTECCION
+float energiaSerieMwh = 0.0;
+float umbralSerieV = 4.0;       // umbral de derivacion que usa el Arduino
+int paroSerie = 0;              // 1 si la planta esta en paro
 
 // Guardo el momento de la ultima trama valida para saber si el Arduino sigue vivo
 long ultimaTramaMs = 0L;
@@ -86,18 +96,26 @@ void serialEvent(Serial puerto) {
     return;
   }
 
-  String trama = puerto.readString();
-  if (trama != null) {
-    serieProcesarTrama(trim(trama));
+  String linea = puerto.readString();
+  if (linea == null) {
+    return;
   }
+  linea = trim(linea);
+
+  // Si es una respuesta a una orden la atiende ControlPlanta; si no, es una trama de datos
+  if (controlPlanta != null && controlPlanta.recibirRespuesta(linea)) {
+    return;
+  }
+  serieProcesarTrama(linea);
 }
 
 /**
  * Separo la trama por punto y coma, por ejemplo
- * HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17
- * Reconozco solo las cuatro claves que usa Processing
- * Las demas claves se ignoran
- * Devuelvo false si falta alguna de las cuatro o si algun numero no sirve
+ * HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17;UMB:4.0;PAR:0
+ * Las cuatro primeras claves son obligatorias
+ * Las claves que no conozco se ignoran
+ * Devuelvo false si falta alguna obligatoria o si algun numero no sirve
+ * Los datos nuevos se guardan SOLO si la trama es valida
  */
 boolean serieProcesarTrama(String trama) {
   if (trama == null || trama.length() == 0) {
@@ -117,6 +135,14 @@ boolean serieProcesarTrama(String trama) {
   boolean llegoVien = false;
   boolean llegoPot = false;
   boolean llegoTem = false;
+
+  // Datos opcionales: arrancan con el valor anterior y solo cambian si vienen en la trama
+  float tensionV = tensionSerieV;
+  float corrienteMa = corrienteSerieMa;
+  int estadoArduino = estadoSerie;
+  float energiaMwh = energiaSerieMwh;
+  float umbralV = umbralSerieV;
+  int paro = paroSerie;
 
   for (int i = 0; i < pares.length; i++) {
     String[] partes = split(trim(pares[i]), ':');
@@ -144,8 +170,19 @@ boolean serieProcesarTrama(String trama) {
     } else if (clave.equals("TMP")) {
       tem = numero;
       llegoTem = true;
+    } else if (clave.equals("V")) {
+      tensionV = numero;
+    } else if (clave.equals("I")) {
+      corrienteMa = numero;
+    } else if (clave.equals("EST")) {
+      estadoArduino = constrain(round(numero), 0, 3);
+    } else if (clave.equals("ENE")) {
+      energiaMwh = numero;
+    } else if (clave.equals("UMB")) {
+      umbralV = numero;
+    } else if (clave.equals("PAR")) {
+      paro = (round(numero) == 1) ? 1 : 0;
     }
-    // V, I, EST y ENE se descartan por ahora
   }
 
   if (!llegoHum || !llegoVien || !llegoPot || !llegoTem) {
@@ -159,6 +196,12 @@ boolean serieProcesarTrama(String trama) {
   potenciaSerieMw = potMw;
 
   temperaturaSerie = tem;
+  tensionSerieV = tensionV;
+  corrienteSerieMa = corrienteMa;
+  estadoSerie = estadoArduino;
+  energiaSerieMwh = energiaMwh;
+  umbralSerieV = umbralV;
+  paroSerie = paro;
   ultimaTramaMs = millis();
   tramaRecibida = true;
   return true;
@@ -173,7 +216,7 @@ boolean serieHayDatosRecientes() {
 }
 
 /**
- * Copio los cuatro valores al estado para que la interfaz y la logica
+ * Copio los cuatro valores de los sensores al estado para que la interfaz y la logica
  * sigan leyendo siempre los mismos objetos de antes
  */
 void serieAplicarMedicion(EstadoSistema estado) {
