@@ -12,6 +12,7 @@
     Aerogenerador.h / .cpp      corriente y potencia
     MaquinaEstados.h / .cpp     estados y LEDs
     ComunicacionSerie.h / .cpp  trama hacia Processing y ordenes de vuelta
+    SensorAmbiente.cpp          Mide el viento y la temperatura
  */
 
 // Las comillas indican "archivo de este proyecto" (los <...> son librerias instaladas).
