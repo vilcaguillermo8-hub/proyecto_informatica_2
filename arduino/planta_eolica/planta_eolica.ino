@@ -84,6 +84,8 @@ tensionFiltradaV += 0.05 * (tensionMedidaV - tensionFiltradaV);
 float vientoMs = sensorViento.leerMetrosPorSegundo();
 
 aerogenerador.actualizar(tensionFiltradaV, vientoMs);
+maquina.actualizar(aerogenerador.obtenerTension(),
+                     sensorAmbiente.obtenerTemperatura());
 }
 
 /*
