@@ -66,9 +66,8 @@ void MaquinaEstados::iniciar() {
 
 // actualizar(): decide el estado. Se llama en cada vuelta de loop().
 void MaquinaEstados::actualizar(float tensionV, float temperaturaC) {
-
-   // Paro ordenado desde Processing: manda sobre todo lo demas.
-   if (_paro) {
+  // Paro ordenado desde Processing: manda sobre todo lo demas.
+  if (_paro) {
     _estado = ESTADO_PROTECCION;
     mostrarEstado(_estado, _pinVerde, _pinAmarillo, _pinRojo);
     return;

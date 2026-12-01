@@ -84,14 +84,6 @@ bool Pantalla::iniciar() {
   return true;
 }
 
-bool Pantalla::estaDisponible() {
-  return _pantalla != NULL;
-}
-
-int Pantalla::obtenerPagina() {
-  return _pagina;
-}
-
 // establecerPagina(): atiende CMD:PAGINA desde Processing.
 bool Pantalla::establecerPagina(int pagina) {
   if (pagina < 0 || pagina >= CANTIDAD_PAGINAS) {

@@ -34,8 +34,8 @@ const float FACTOR_DIVISOR =
 const float RESISTENCIA_CARGA_OHM = 330.0;        // carga conocida: la corriente se CALCULA
 
 // ------ Pantalla OLED (SSD1306 por I2C: SDA en A4, SCL en A5) ------
+const int PANTALLA_DIRECCION_I2C = 0x3C;              // direccion del modulo (si no anda, probar 0x3D)
 const int PANTALLA_ANCHO_PX = 128;                    // ancho de la pantalla en pixeles
-const int PANTALLA_DIRECCION_I2C = 0x3C;               // direccion del modulo (si no anda, probar 0x3D)
 const int PANTALLA_ALTO_PX  = 64;                     // alto de la pantalla en pixeles
 const unsigned long PERIODO_PANTALLA_MS  = 500UL;     // cada cuanto se redibuja la pantalla
 const unsigned long PERIODO_HISTORIAL_MS = 2000UL;    // una muestra de tension cada 2 s para el grafico

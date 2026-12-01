@@ -11,10 +11,10 @@
     Sensores.h / .cpp           lectura de tension, viento y ambiente
     Aerogenerador.h / .cpp      corriente y potencia
     MaquinaEstados.h / .cpp     estados y LEDs
-    ComunicacionSerie.h / .cpp  trama hacia Processing y ordenes de vuelta
-    SensorAmbiente.cpp          Mide el viento y la temperatura
+    ComunicacionSerie.h / .cpp  trama hacia Processing, ordenes de vuelta y ACK/ERR
     Pantalla.h / .cpp           pantalla OLED (resumen, grafico y mensaje)
-  */
+    SensorAmbiente.cpp          DHT: temperatura y humedad (declarado en Sensores.h)
+ */
 
 // Las comillas indican "archivo de este proyecto" (los <...> son librerias instaladas).
 #include "Config.h"
@@ -37,11 +37,11 @@ MaquinaEstados    maquina(PIN_LED_VERDE, PIN_LED_AMARILLO, PIN_LED_ROJO);
 ComunicacionSerie comunicacion(BAUDIOS_SERIE);
 Pantalla          pantalla(PANTALLA_DIRECCION_I2C);
 
-unsigned long ultimoEnvioMs = 0UL;   // instante de la ultima trama enviada
+unsigned long ultimoEnvioMs = 0UL;     // instante de la ultima trama enviada
 unsigned long ultimaEnergiaMs = 0UL;   // instante de la ultima suma de energia
-float tensionFiltradaV = 0.0;   // tension suavizada para decidir el estado
+float tensionFiltradaV = 0.0;       // tension suavizada para decidir el estado
 
-// Prototipos de las funciones de este archivo 
+// Prototipos de las funciones de este archivo
 void actualizarPlanta();
 void acumularEnergia(unsigned long ahora);
 void atenderOrdenes();
@@ -52,14 +52,9 @@ Medicion armarMedicion();
  */
 void setup() {
   comunicacion.iniciar();
-  sensorAmbiente.iniciar();
+  sensorAmbiente.iniciar();   // antes que la OLED: crea el objeto DHT en el heap
   maquina.iniciar();
- Serial.print(F("Libre antes: "));
-Serial.println(memoriaLibre());
-bool oledOk = pantalla.iniciar();
-Serial.println(oledOk ? F("OLED: OK") : F("OLED: NO INICIO"));
-Serial.print(F("Libre despues: "));
-Serial.println(memoriaLibre());
+  pantalla.iniciar();         // si no hay OLED conectada devuelve false y el programa sigue sin ella
 }
 
 /*
@@ -69,7 +64,7 @@ Serial.println(memoriaLibre());
 void loop() {
   unsigned long ahora = millis();     // milisegundos desde que encendio
 
-  sensorAmbiente.actualizar();        // lee el DHT22 solo si ya pasaron 2 s
+  sensorAmbiente.actualizar();        // lee el DHT solo si ya paso su periodo
   atenderOrdenes();                   // revisa si Processing mando algo
   actualizarPlanta();                 // mide, calcula y decide
   acumularEnergia(ahora);             // suma la energia cada PERIODO_ENERGIA_MS
@@ -79,7 +74,6 @@ void loop() {
   // (ahora - ultimo) y no contra un instante fijo: asi funciona aunque millis()
   // se reinicie al llegar a su maximo (~49 dias).
   if (ahora - ultimoEnvioMs >= PERIODO_ENVIO_MS) {
-    Serial.print(F("LIBRE:")); Serial.println(memoriaLibre());
     ultimoEnvioMs = ahora;
     comunicacion.enviarTrama(armarMedicion());
   }
@@ -90,13 +84,13 @@ void loop() {
   estados decida. Entrada: ninguna. Salida: ninguna (actualiza los objetos globales).
  */
 void actualizarPlanta() {
-float tensionMedidaV = sensorTension.leerVoltios();
-// Filtro exponencial: cada vuelta toma 5 % de la lectura nueva y 95 % de lo anterior.
-tensionFiltradaV += 0.05 * (tensionMedidaV - tensionFiltradaV);
-float vientoMs = sensorViento.leerMetrosPorSegundo();
+  float tensionMedidaV = sensorTension.leerVoltios();
+  // Filtro exponencial: cada vuelta toma 5 % de la lectura nueva y 95 % de lo anterior.
+  tensionFiltradaV += 0.05 * (tensionMedidaV - tensionFiltradaV);
+  float vientoMs = sensorViento.leerMetrosPorSegundo();
 
-aerogenerador.actualizar(tensionFiltradaV, vientoMs);
- maquina.actualizar(aerogenerador.obtenerTension(),
+  aerogenerador.actualizar(tensionFiltradaV, vientoMs);
+  maquina.actualizar(aerogenerador.obtenerTension(),
                      sensorAmbiente.obtenerTemperatura());
 }
 
@@ -127,7 +121,7 @@ void acumularEnergia(unsigned long ahora) {
 void atenderOrdenes() {
   Orden orden;   // se completa dentro de leerOrden (paso por referencia)
 
-    while (comunicacion.leerOrden(orden)) {
+  while (comunicacion.leerOrden(orden)) {
     switch (orden.tipo) {
       case ORDEN_UMBRAL:
         if (maquina.establecerUmbralDerivacion(orden.valor)) {
@@ -173,7 +167,7 @@ void atenderOrdenes() {
         break;
 
       case ORDEN_NINGUNA:
-        break;   // no ocurre: leerOrden solo devuelve true con una orden; se lista para cubrir el enum
+        break;   // no ocurre; se lista para que el switch cubra todo el enum
     }
   }
 }
@@ -181,10 +175,10 @@ void atenderOrdenes() {
 /*
   Junta todos los valores actuales en una Medicion lista para enviar.
   return medicion con humedad, viento, potencia, temperatura, tension, corriente,
-         energia, umbral, estado y paro
+         energia, umbral, estado y paro.
  */
 Medicion armarMedicion() {
-  Medicion medicion = {};   // todos los campos arrancan en 0
+  Medicion medicion;
 
   medicion.humedad     = sensorAmbiente.obtenerHumedad();
   medicion.viento      = aerogenerador.obtenerViento();
@@ -198,11 +192,4 @@ Medicion armarMedicion() {
   medicion.paro        = maquina.estaEnParo() ? 1 : 0;
 
   return medicion;
-}
-
-// Para medir la memoria de la RAM. Temporal: bytes libres entre el heap y la pila (stack)
-int memoriaLibre() {
-  extern int __heap_start, *__brkval;
-  int v;
-  return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
 }

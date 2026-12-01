@@ -70,12 +70,6 @@ class Pantalla {
      */
     void establecerMensaje(const char *texto);
 
-    // return true si la OLED se encontro y se inicializo.
-    bool estaDisponible();
-
-    // return numero de la pagina visible.
-    int obtenerPagina();
-
   private:
     void dibujarResumen(const Medicion &medicion);
     void dibujarGrafico(const Medicion &medicion);
