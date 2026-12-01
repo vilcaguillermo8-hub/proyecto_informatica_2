@@ -184,7 +184,7 @@ void atenderOrdenes() {
          energia, umbral, estado y paro
  */
 Medicion armarMedicion() {
-  Medicion medicion;
+  Medicion medicion = {};   // todos los campos arrancan en 0
 
   medicion.humedad     = sensorAmbiente.obtenerHumedad();
   medicion.viento      = aerogenerador.obtenerViento();
@@ -193,6 +193,7 @@ Medicion armarMedicion() {
   medicion.tensionV    = aerogenerador.obtenerTension();
   medicion.corrienteMa = aerogenerador.obtenerCorriente();
   medicion.energiaMwh  = aerogenerador.obtenerEnergia();
+  medicion.umbralV     = maquina.obtenerUmbralDerivacion();
   medicion.estado      = (int) maquina.obtenerEstado();
   medicion.paro        = maquina.estaEnParo() ? 1 : 0;
 
