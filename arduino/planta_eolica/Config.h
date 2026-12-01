@@ -33,6 +33,14 @@ const float FACTOR_DIVISOR =
     (RESISTENCIA_ALTA_OHM + RESISTENCIA_BAJA_OHM) / RESISTENCIA_BAJA_OHM;
 const float RESISTENCIA_CARGA_OHM = 330.0;        // carga conocida: la corriente se CALCULA
 
+// ------ Pantalla OLED (SSD1306 por I2C: SDA en A4, SCL en A5) ------
+const int PANTALLA_ANCHO_PX = 128;                    // ancho de la pantalla en pixeles
+const int PANTALLA_DIRECCION_I2C = 0x3C;               // direccion del modulo (si no anda, probar 0x3D)
+const int PANTALLA_ALTO_PX  = 64;                     // alto de la pantalla en pixeles
+const unsigned long PERIODO_PANTALLA_MS  = 500UL;     // cada cuanto se redibuja la pantalla
+const unsigned long PERIODO_HISTORIAL_MS = 1000UL;    // una muestra de tension por segundo para el grafico
+const int MUESTRAS_HISTORIAL = 64;                    // cuantas muestras guarda el grafico (64 x 2 px = 128 px)
+
 // ------ Viento simulado ------
 const float VIENTO_MAX_MS = 28.0;                 // el potenciometro va de 0 a este valor
 
@@ -52,4 +60,4 @@ const float TEMPERATURA_CRITICA_C = 50.0;   // desde aca: PROTECCION
 const float HISTERESIS_V          = 0.2;    // margen para que el estado no parpadee
 const float HISTERESIS_TEMP_C = 2.0;   // margen en grados para salir de PROTECCION por temperatura
 
-#endif
+#endif
