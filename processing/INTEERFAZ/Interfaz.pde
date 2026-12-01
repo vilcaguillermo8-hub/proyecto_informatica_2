@@ -53,6 +53,8 @@ void aplicarFuente(PFont fuente) {
 void inicializarBotones() {
   botonGuardar = new Rect(0.0, 0.0, 1.0, 1.0);
   botonLimpiar = new Rect(0.0, 0.0, 1.0, 1.0);
+  botonParo = new Rect(0.0, 0.0, 1.0, 1.0);
+  botonRearme = new Rect(0.0, 0.0, 1.0, 1.0);
 }
 
 /**
@@ -69,6 +71,17 @@ void actualizarGeometriaBotones(float y) {
   botonLimpiar.y = y + 18.0;
   botonLimpiar.ancho = 120.0;
   botonLimpiar.alto = 34.0;
+
+  // PARO y REARME van a la izquierda de los dos anteriores
+  botonParo.x = width - 538.0;
+  botonParo.y = y + 18.0;
+  botonParo.ancho = 120.0;
+  botonParo.alto = 34.0;
+
+  botonRearme.x = width - 408.0;
+  botonRearme.y = y + 18.0;
+  botonRearme.ancho = 120.0;
+  botonRearme.alto = 34.0;
 }
 
 /**
@@ -81,6 +94,12 @@ int interfazObtenerBotonEn(float px, float py) {
   }
   if (botonLimpiar != null && botonLimpiar.contiene(px, py)) {
     return BOTON_LIMPIAR;
+  }
+  if (botonParo != null && botonParo.contiene(px, py)) {
+    return BOTON_PARO;
+  }
+  if (botonRearme != null && botonRearme.contiene(px, py)) {
+    return BOTON_REARME;
   }
   return BOTON_NINGUNO;
 }
@@ -391,11 +410,47 @@ void dibujarPie() {
   textSize(11);
   fill(COLOR_TEXTO_SUAVE);
   textAlign(LEFT, TOP);
-  text("G guardar · C limpiar", 28, y + 16);
+  text("G guardar · C limpiar · P paro · R rearme · X reset · +/- umbral · 1-3 pagina OLED · M mensaje", 28, y + 10);
+
+  // Segunda fila: lo que informa el Arduino
+  fill(COLOR_TEXTO);
+  text("Enlace: " + controlPlanta.nombreEstado()
+       + "   V " + nf(tensionSerieV, 1, 1) + " V"
+       + "   I " + nf(corrienteSerieMa, 1, 0) + " mA"
+       + "   E " + nf(energiaSerieMwh, 1, 2) + " mWh"
+       + "   Umbral " + nf(umbralSerieV, 1, 1) + " V"
+       + "   Estado " + nombreEstadoArduino(estadoSerie), 28, y + 28);
+
+  // Tercera fila: mensaje que se esta escribiendo o resultado de la ultima orden
+  if (controlPlanta.escribiendo) {
+    fill(COLOR_BAJO);
+    text("Mensaje para la OLED (Enter envia, Esc cancela): " + controlPlanta.borrador + "_", 28, y + 46);
+  } else {
+    fill(COLOR_TEXTO_SUAVE);
+    text(controlPlanta.ultimoResultado, 28, y + 46);
+  }
 
   dibujarBoton(botonGuardar, "GUARDAR LOG", COLOR_NORMAL);
   dibujarBoton(botonLimpiar, "LIMPIAR LOG", COLOR_BAJO);
+  dibujarBoton(botonParo, "PARO", COLOR_CRITICO);
+  dibujarBoton(botonRearme, "REARME", COLOR_ACENTO);
   popStyle();
+}
+
+/**
+ * Nombre del estado que informa el Arduino (el numero de EST en la trama)
+ */
+String nombreEstadoArduino(int estado) {
+  if (estado == 1) {
+    return "GENERANDO";
+  }
+  if (estado == 2) {
+    return "DERIVACION";
+  }
+  if (estado == 3) {
+    return "PROTECCION";
+  }
+  return "ESPERA";
 }
 
 /**
