@@ -121,9 +121,15 @@ void persistenciaCrearConfiguracionPorDefecto(EstadoSistema estado) {
   }
 }
 
+// Dice si ya escribi el encabezado de esta sesion en bitacora.txt
+boolean sesionMarcada = false;
+
 /**
- * Guarda la bitacora en bitacora.txt
- * Primero paso la lista enlazada a un arreglo de lineas y luego escribo
+ * Agrega a bitacora.txt los eventos que todavia no se guardaron
+ * El archivo se abre en modo append (el true de FileWriter): lo que ya estaba
+ * se conserva y lo nuevo se escribe al final
+ * Cada evento se marca como guardado, asi no se repite si apretas G dos veces
+ * Al primer guardado de cada ejecucion se escribe una linea con la fecha
  */
 boolean persistenciaGuardarBitacora(ListaEnlazadaEventos bitacora) {
   if (bitacora == null) {
@@ -131,29 +137,50 @@ boolean persistenciaGuardarBitacora(ListaEnlazadaEventos bitacora) {
     return false;
   }
 
-  String[] lineas = bitacora.aArregloDeLineas();
+  // Cuento los pendientes antes de abrir el archivo
+  int pendientes = 0;
+  for (int i = 0; i < bitacora.tamaño(); i++) {
+    RegistroEvento evento = bitacora.obtener(i);
+    if (evento != null && !evento.guardado) {
+      pendientes++;
+    }
+  }
 
+  if (pendientes == 0) {
+    registrarEvento(NIVEL_BAJO, "No hay eventos nuevos para guardar");
+    return false;
+  }
+
+  PrintWriter salida = null;
   try {
-    PrintWriter salida = createWriter(dataPath(RUTA_BITACORA));
+    // Si la carpeta data no existe, la creo
+    new File(dataPath("")).mkdirs();
+    salida = new PrintWriter(new FileWriter(dataPath(RUTA_BITACORA), true));
 
-    if (salida == null) {
-      println("ERROR: no se pudo abrir " + RUTA_BITACORA + " para escritura");
-      return false;
+    if (!sesionMarcada) {
+      salida.println("=== Sesion " + nf(day(), 2) + "/" + nf(month(), 2) + "/" + year()
+                     + " " + nf(hour(), 2) + ":" + nf(minute(), 2) + ":" + nf(second(), 2) + " ===");
+      sesionMarcada = true;
     }
 
-    for (int i = 0; i < lineas.length; i++) {
-      salida.println(lineas[i]);
+    for (int i = 0; i < bitacora.tamaño(); i++) {
+      RegistroEvento evento = bitacora.obtener(i);
+      if (evento != null && !evento.guardado) {
+        salida.println(evento.formatearLinea());
+        evento.guardado = true;
+      }
     }
 
-    // flush() obliga a escribir y close() libera el archivo
-    salida.flush();
+    // close() escribe lo pendiente y libera el archivo
     salida.close();
     registrarEvento(NIVEL_NORMAL,
-      "Bitacora guardada: " + lineas.length + " eventos en " + RUTA_BITACORA);
+      "Bitacora guardada: " + pendientes + " eventos nuevos en " + RUTA_BITACORA);
     return true;
   } catch (Exception error) {
     println("ERROR al guardar bitacora: " + error.getMessage());
+    if (salida != null) {
+      salida.close();
+    }
     return false;
   }
 }
-

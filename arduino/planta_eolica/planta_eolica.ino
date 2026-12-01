@@ -74,6 +74,7 @@ void loop() {
   // (ahora - ultimo) y no contra un instante fijo: asi funciona aunque millis()
   // se reinicie al llegar a su maximo (~49 dias).
   if (ahora - ultimoEnvioMs >= PERIODO_ENVIO_MS) {
+    Serial.print(F("LIBRE:")); Serial.println(memoriaLibre());
     ultimoEnvioMs = ahora;
     comunicacion.enviarTrama(armarMedicion());
   }
@@ -191,4 +192,11 @@ Medicion armarMedicion() {
   medicion.paro        = maquina.estaEnParo() ? 1 : 0;
 
   return medicion;
+}
+
+// Para medir la memoria de la RAM. Temporal: bytes libres entre el heap y la pila (stack)
+int memoriaLibre() {
+  extern int __heap_start, *__brkval;
+  int v;
+  return (int) &v - (__brkval == 0 ? (int) &__heap_start : (int) __brkval);
 }

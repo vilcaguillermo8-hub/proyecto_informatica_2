@@ -179,6 +179,10 @@ class RegistroEvento {
   String mensaje = "";
   String selloTiempo = "";
 
+  // Pasa a true cuando el evento ya se escribio en bitacora.txt
+  // Asi cada vez que guardo solo se agregan los eventos nuevos
+  boolean guardado = false;
+
   RegistroEvento(int nivelEvento, String texto) {
     marcaTiempoMs = millis();
     nivel = nivelEvento;
@@ -253,10 +257,15 @@ class EstadoSistema {
     potencia = new VariableMonitorizada("POT", "Potencia generada", "mW",
                                         "Salida del generador");
     // Arduino manda mW y aca muestro mW directo, sin conversion rara
-    // La maqueta da como maximo unos 640 mW, asi que el rango llega a 800
+    // Con la carga de 330 ohm la potencia es V*V/330: 10 V dan unos 303 mW,
+    // por eso el rango llega a 320 mW
+    // Los umbrales siguen a los de la maquina de estados del Arduino:
+    //   por debajo de 5 mW (1.3 V) casi no hay generacion -> BAJO
+    //   150 mW son 7 V, cerca de PROTECCION -> arriba de eso, BAJO (fuera de rango)
+    //   190 mW (8 V = 194 mW) es donde el Arduino entra en PROTECCION -> CRITICO
     potencia.establecerDecimales(0);
-    potencia.configurarSimulacion(0.0, 800.0, 22.0, 420.0);
-    potencia.configurarUmbrales(150.0, 600.0, 50.0, 750.0);
+    potencia.configurarSimulacion(0.0, 320.0, 8.0, 80.0);
+    potencia.configurarUmbrales(5.0, 150.0, -1.0, 190.0);
 
     temperatura = new VariableMonitorizada("TMP", "Temperatura", "°C",
                                            "Temperatura del gabinete electronico");
