@@ -7,6 +7,8 @@
 # NORMAL: bajo <= valor <= normalAlto
 # BAJO: esta fuera del rango normal pero no llega a critico
 # POT llega de Arduino en mW y se muestra en mW
+# Con la carga de 330 ohm: P = V*V/330 (5 V = 76 mW, 7 V = 148 mW, 8 V = 194 mW, CRITICO desde 190)
+# 190 mW (8 V) es donde el Arduino entra en PROTECCION
 HUM.bajo=35
 HUM.normalAlto=65
 HUM.criticoBajo=20
@@ -15,10 +17,10 @@ VTO.bajo=4
 VTO.normalAlto=15
 VTO.criticoBajo=1
 VTO.criticoAlto=25
-POT.bajo=150
-POT.normalAlto=600
-POT.criticoBajo=50
-POT.criticoAlto=750
+POT.bajo=5
+POT.normalAlto=150
+POT.criticoBajo=-1
+POT.criticoAlto=190
 TMP.bajo=10
 TMP.normalAlto=35
 TMP.criticoBajo=-5
