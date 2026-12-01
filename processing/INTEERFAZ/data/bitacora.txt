@@ -1,0 +1,42 @@
+=== Sesion 01/12/2026 12:27:49 ===
+[12:26:06] Configuracion cargada: 16 parametros
+[12:26:06] Interfaz iniciada
+[12:26:06] Enlace con la planta: AUTOMATICO
+[12:26:06] Datos en vivo desde Arduino
+[12:26:06] Potencia generada -> CRITICO (301 mW)
+[12:26:17] El Arduino aplico PARO
+[12:26:17] Enlace con la planta: PARO
+[12:26:23] El Arduino aplico REARME
+[12:26:23] Enlace con la planta: AUTOMATICO
+[12:26:29] Potencia generada -> BAJO (162 mW)
+[12:26:30] El Arduino aplico PARO
+[12:26:31] Enlace con la planta: PARO
+[12:26:35] El Arduino aplico RESET
+[12:26:36] Enlace con la planta: AUTOMATICO
+[12:26:43] El Arduino aplico PAGINA
+[12:26:44] El Arduino aplico PAGINA
+[12:26:46] El Arduino aplico PAGINA
+[12:27:07] El Arduino aplico MENSAJE
+[12:27:28] El Arduino aplico PAGINA
+[12:27:49] Bitacora guardada: 19 eventos nuevos en bitacora.txt
+[12:28:11] El Arduino aplico MENSAJE
+[12:28:21] El Arduino rechazo UMBRAL
+[12:28:23] El Arduino rechazo UMBRAL
+[12:28:26] El Arduino rechazo UMBRAL
+[12:28:28] El Arduino rechazo UMBRAL
+[12:28:29] El Arduino rechazo UMBRAL
+[12:28:29] El Arduino rechazo UMBRAL
+[12:28:31] El Arduino rechazo UMBRAL
+[12:28:31] El Arduino rechazo UMBRAL
+[12:29:12] El Arduino aplico PAGINA
+[12:29:13] El Arduino aplico PAGINA
+[12:29:13] El Arduino aplico PAGINA
+[12:29:18] Potencia generada -> NORMAL (129 mW)
+[12:29:26] Velocidad del viento -> CRITICO (0,6 m/s)
+[12:29:42] El Arduino rechazo UMBRAL
+[12:29:43] El Arduino rechazo UMBRAL
+[12:29:44] El Arduino rechazo UMBRAL
+[12:29:50] El Arduino aplico PARO
+[12:29:51] Enlace con la planta: PARO
+[12:29:52] El Arduino aplico REARME
+[12:29:53] Enlace con la planta: AUTOMATICO
