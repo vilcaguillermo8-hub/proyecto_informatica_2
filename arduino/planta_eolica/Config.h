@@ -38,8 +38,8 @@ const int PANTALLA_ANCHO_PX = 128;                    // ancho de la pantalla en
 const int PANTALLA_DIRECCION_I2C = 0x3C;               // direccion del modulo (si no anda, probar 0x3D)
 const int PANTALLA_ALTO_PX  = 64;                     // alto de la pantalla en pixeles
 const unsigned long PERIODO_PANTALLA_MS  = 500UL;     // cada cuanto se redibuja la pantalla
-const unsigned long PERIODO_HISTORIAL_MS = 1000UL;    // una muestra de tension por segundo para el grafico
-const int MUESTRAS_HISTORIAL = 64;                    // cuantas muestras guarda el grafico (64 x 2 px = 128 px)
+const unsigned long PERIODO_HISTORIAL_MS = 2000UL;    // una muestra de tension cada 2 s para el grafico
+const int MUESTRAS_HISTORIAL = 16;                    // cuantas muestras guarda el grafico (16 x 8 px = 128 px, unos 32 s)
 
 // ------ Viento simulado ------
 const float VIENTO_MAX_MS = 28.0;                 // el potenciometro va de 0 a este valor

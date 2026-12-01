@@ -19,7 +19,7 @@
 // Constantes internas de este archivo.
 static const float TENSION_ESCALA_V = 10.0;   // el grafico representa de 0 a 10 V
 static const int   ALTO_CABECERA_PX = 12;     // franja de arriba reservada al titulo
-static const int   ANCHO_MUESTRA_PX = PANTALLA_ANCHO_PX / MUESTRAS_HISTORIAL;   // 128 / 64 = 2 px por muestra
+static const int   ANCHO_MUESTRA_PX = PANTALLA_ANCHO_PX / MUESTRAS_HISTORIAL;   // 128 / 16 = 8 px por muestra
 
 /*
   Nombre del estado para mostrar en pantalla.
@@ -188,7 +188,7 @@ void Pantalla::dibujarResumen(const Medicion &medicion) {
 // Pagina 1: grafico de la tension. Cada muestra es una barra de 2 px de ancho.
 void Pantalla::dibujarGrafico(const Medicion &medicion) {
   _pantalla->print(F("V "));
-  _pantalla->print(MUESTRAS_HISTORIAL);
+  _pantalla->print((int) (MUESTRAS_HISTORIAL * PERIODO_HISTORIAL_MS / 1000UL));   // segundos que abarca el grafico
   _pantalla->print(F("s "));
   _pantalla->print(medicion.tensionV, 1);
   _pantalla->print(F("V"));

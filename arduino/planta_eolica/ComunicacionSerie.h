@@ -108,7 +108,7 @@ class ComunicacionSerie {
     void enviarError(const __FlashStringHelper *orden);
 
   private:
-    static const int TAMANO_LINEA = 40;   // largo maximo de una orden (CMD:MENSAJE= + 21 caracteres entra)
+    static const int TAMANO_LINEA = 36;   // largo maximo de una orden (CMD:MENSAJE= + 21 caracteres = 33, entra)
     long _baudios;
     char _linea[TAMANO_LINEA];            // caracteres recibidos hasta el salto de linea
     int _largo;                           // cuantos caracteres hay en _linea

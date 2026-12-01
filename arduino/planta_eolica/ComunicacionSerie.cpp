@@ -1,6 +1,6 @@
 /*
  Implementacion de la comunicacion con Processing (declarada en
- ComunicacionSerie.h): envia la trama de datos y lee las ordenes y
+ ComunicacionSerie.h): envia la trama de datos, lee las ordenes y
  responde con ACK/ERR.
 
  Todo el texto se arma con un arreglo fijo de caracteres y Serial.print, sin
@@ -9,28 +9,29 @@
 
 #include <Arduino.h>
 #include <stdlib.h>       // strtod: convierte texto a numero y avisa si no pudo
-#include <string.h>       // strncmp, strcmp
+#include <string.h>       // strncpy
+#include <avr/pgmspace.h>  // PROGMEM, strncmp_P, strcmp_P, strlen_P: textos en flash
 #include "ComunicacionSerie.h"
 
-// Interpretacion de una linea recibida (funcion interna de este archivo).
-
-// Textos de las ordenes. `static const` = constantes que solo usa este archivo.
-static const char PREFIJO_CMD[]    = "CMD:";
-static const char TEXTO_UMBRAL[] = "CMD:UMBRAL=";
-static const char TEXTO_RESET[]  = "CMD:RESET";
-static const char TEXTO_PARO[]     = "CMD:PARO";
-static const char TEXTO_REARME[]   = "CMD:REARME";
-static const char TEXTO_MENSAJE[]  = "CMD:MENSAJE=";
-static const char TEXTO_PAGINA[]   = "CMD:PAGINA=";
+// Textos de las ordenes. PROGMEM los deja en la memoria flash y no en la RAM
+// (en el UNO la RAM son solo 2 KB y la OLED necesita 1 KB para ella sola).
+// Por eso se comparan con las versiones "_P" de las funciones de texto.
+static const char PREFIJO_CMD[]   PROGMEM = "CMD:";
+static const char TEXTO_UMBRAL[]  PROGMEM = "CMD:UMBRAL=";
+static const char TEXTO_RESET[]   PROGMEM = "CMD:RESET";
+static const char TEXTO_PARO[]    PROGMEM = "CMD:PARO";
+static const char TEXTO_REARME[]  PROGMEM = "CMD:REARME";
+static const char TEXTO_MENSAJE[] PROGMEM = "CMD:MENSAJE=";
+static const char TEXTO_PAGINA[]  PROGMEM = "CMD:PAGINA=";
 
 /*
 Indica si `linea` empieza con `prefijo`.
 param linea    texto terminado en '\0'.
-param prefijo  texto terminado en '\0' que se busca al principio.
+param prefijo  texto en flash (PROGMEM) que se busca al principio.
 return true si coinciden los primeros caracteres.
  */
 static bool empiezaCon(const char *linea, const char *prefijo) {
-  return strncmp(linea, prefijo, strlen(prefijo)) == 0;
+  return strncmp_P(linea, prefijo, strlen_P(prefijo)) == 0;   // prefijo esta en flash
 }
 
 /*
@@ -54,8 +55,9 @@ static bool leerNumero(const char *texto, float &valor) {
 /*
 Traduce una linea de texto a una Orden.
 param linea  texto terminado en '\0' (sin el salto de linea).
-param orden  se completa si la linea es una orden valida.
-return true si la linea era una orden valida; false si no (se ignora).
+param orden  se completa siempre que la linea empiece con "CMD:".
+return true si la linea era un comando (valido o no: ver ORDEN_INVALIDA);
+       false si ni siquiera empezaba con "CMD:" (por ejemplo ruido), y se ignora.
  */
 static bool interpretarLinea(const char *linea, Orden &orden) {
   if (!empiezaCon(linea, PREFIJO_CMD)) {
@@ -69,24 +71,24 @@ static bool interpretarLinea(const char *linea, Orden &orden) {
 
   if (empiezaCon(linea, TEXTO_UMBRAL)) {
     float valor;
-    if (leerNumero(linea + strlen(TEXTO_UMBRAL), valor)) {   // aritmetica de punteros: salta el texto
+    if (leerNumero(linea + strlen_P(TEXTO_UMBRAL), valor)) {   // aritmetica de punteros: salta el texto
       orden.tipo = ORDEN_UMBRAL;
       orden.valor = valor;
     }
-  } else if (strcmp(linea, TEXTO_RESET) == 0) {              // sin parametros: debe coincidir exacto
+  } else if (strcmp_P(linea, TEXTO_RESET) == 0) {              // sin parametros: debe coincidir exacto
     orden.tipo = ORDEN_RESET;
-  } else if (strcmp(linea, TEXTO_PARO) == 0) {
+  } else if (strcmp_P(linea, TEXTO_PARO) == 0) {
     orden.tipo = ORDEN_PARO;
-  } else if (strcmp(linea, TEXTO_REARME) == 0) {
+  } else if (strcmp_P(linea, TEXTO_REARME) == 0) {
     orden.tipo = ORDEN_REARME;
   } else if (empiezaCon(linea, TEXTO_PAGINA)) {
     float valor;
-    if (leerNumero(linea + strlen(TEXTO_PAGINA), valor)) {
+    if (leerNumero(linea + strlen_P(TEXTO_PAGINA), valor)) {
       orden.tipo = ORDEN_PAGINA;
       orden.valor = valor;
     }
   } else if (empiezaCon(linea, TEXTO_MENSAJE)) {
-    const char *mensaje = linea + strlen(TEXTO_MENSAJE);
+    const char *mensaje = linea + strlen_P(TEXTO_MENSAJE);
     // Se copia como maximo TAMANO_MENSAJE - 1 caracteres y se cierra a mano con '\0',
     // porque strncpy NO agrega el '\0' si el texto es mas largo que el limite.
     strncpy(orden.texto, mensaje, TAMANO_MENSAJE - 1);
@@ -110,7 +112,7 @@ void ComunicacionSerie::iniciar() {
 }
 
 // enviarTrama(): escribe la linea de datos, por ejemplo
-//     HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17
+//     HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17;UMB:4.0;PAR:0
 // Serial.print(valor, n) imprime el numero con n decimales.
 // F("...") deja el texto en la memoria de programa (flash) y no en la RAM.
 void ComunicacionSerie::enviarTrama(const Medicion &medicion) {
@@ -151,7 +153,7 @@ bool ComunicacionSerie::leerOrden(Orden &orden) {
       int largoRecibido = _largo;
       _largo = 0;                         // se deja listo para la proxima linea
 
-     if (largoRecibido >= TAMANO_LINEA) {
+      if (largoRecibido >= TAMANO_LINEA) {
         // La linea no entro en el arreglo: era un comando mal formado o ruido.
         orden.tipo = ORDEN_INVALIDA;
         orden.valor = 0.0;
