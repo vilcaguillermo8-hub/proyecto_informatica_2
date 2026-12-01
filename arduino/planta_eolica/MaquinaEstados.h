@@ -63,12 +63,31 @@ class MaquinaEstados {
      */
     void reiniciar();
 
+    /*
+      Fuerza el estado PROTECCION sin importar la tension (orden CMD:PARO).
+      Mientras dure el paro, actualizar() no cambia de estado.
+     */
+    void activarParo();
+
+    /*
+      Sale del paro (orden CMD:REARME): el control automatico vuelve a decidir
+      el estado desde la proxima llamada a actualizar().
+     */
+    void quitarParo();
+
+    // return true si la planta esta en paro por orden de Processing.
+    bool estaEnParo();
+
+    // return umbral de derivacion que se esta usando, en V.
+    float obtenerUmbralDerivacion();
+
   private:
     int _pinVerde;
     int _pinAmarillo;
     int _pinRojo;
     EstadoPlanta _estado;
     float _umbralDerivacionV;   // arranca con TENSION_DERIVACION_V y puede cambiar
+    bool _paro;                 // true mientras dure el paro ordenado desde Processing
 };
 
-#endif
+#endif
