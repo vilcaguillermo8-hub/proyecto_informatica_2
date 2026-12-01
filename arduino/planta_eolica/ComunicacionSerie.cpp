@@ -1,6 +1,7 @@
 /*
  Implementacion de la comunicacion con Processing (declarada en
- ComunicacionSerie.h): envia la trama de datos y lee las ordenes.
+ ComunicacionSerie.h): envia la trama de datos y lee las ordenes y
+ responde con ACK/ERR.
 
  Todo el texto se arma con un arreglo fijo de caracteres y Serial.print, sin
  la clase String (en el UNO fragmenta los 2 KB de RAM).
@@ -16,6 +17,38 @@
 // Textos de las ordenes. `static const` = constantes que solo usa este archivo.
 static const char TEXTO_UMBRAL[] = "CMD:UMBRAL=";
 static const char TEXTO_RESET[]  = "CMD:RESET";
+static const char TEXTO_PARO[]     = "CMD:PARO";
+static const char TEXTO_REARME[]   = "CMD:REARME";
+static const char TEXTO_MENSAJE[]  = "CMD:MENSAJE=";
+static const char TEXTO_PAGINA[]   = "CMD:PAGINA=";
+
+/*
+Indica si `linea` empieza con `prefijo`.
+param linea    texto terminado en '\0'.
+param prefijo  texto terminado en '\0' que se busca al principio.
+return true si coinciden los primeros caracteres.
+ */
+static bool empiezaCon(const char *linea, const char *prefijo) {
+  return strncmp(linea, prefijo, strlen(prefijo)) == 0;
+}
+
+/*
+Lee un numero que sigue a un prefijo, por ejemplo el 3.5 de "CMD:UMBRAL=3.5".
+param texto   parte de la linea donde deberia empezar el numero.
+param valor   se completa con el numero leido.
+return true si habia un numero valido y NADA mas despues; false si no.
+ */
+static bool leerNumero(const char *texto, float &valor) {
+  char *finNumero;                                   // strtod deja aca donde dejo de leer
+  float leido = (float) strtod(texto, &finNumero);
+
+  // Si no leyo ningun caracter ("abc") o sobra texto ("3.5xyz") el numero no es valido.
+  if (finNumero == texto || *finNumero != '\0') {
+    return false;
+  }
+  valor = leido;
+  return true;
+}
 
 /*
 Traduce una linea de texto a una Orden.
@@ -24,32 +57,43 @@ param orden  se completa si la linea es una orden valida.
 return true si la linea era una orden valida; false si no (se ignora).
  */
 static bool interpretarLinea(const char *linea, Orden &orden) {
-  // "CMD:UMBRAL=<voltios>"
-  size_t largoTexto = strlen(TEXTO_UMBRAL);
-  if (strncmp(linea, TEXTO_UMBRAL, largoTexto) == 0) {
-    const char *inicioNumero = linea + largoTexto;   // aritmetica de punteros: salta el texto
-    char *finNumero;                                 // strtod deja aca donde dejo de leer
+  if (!empiezaCon(linea, PREFIJO_CMD)) {
+    return false;
+  }
 
-    float valor = (float) strtod(inicioNumero, &finNumero);
+  // Se parte de "orden invalida": solo se cambia si se entiende la linea.
+  orden.tipo = ORDEN_INVALIDA;
+  orden.valor = 0.0;
+  orden.texto[0] = '\0';
 
-    // Si no leyo ningun caracter (por ejemplo "CMD:UMBRAL=abc") el numero no es valido.
-    if (finNumero == inicioNumero) {
-      return false;
+  if (empiezaCon(linea, TEXTO_UMBRAL)) {
+    float valor;
+    if (leerNumero(linea + strlen(TEXTO_UMBRAL), valor)) {   // aritmetica de punteros: salta el texto
+      orden.tipo = ORDEN_UMBRAL;
+      orden.valor = valor;
     }
-
-    orden.tipo = ORDEN_UMBRAL;
-    orden.valor = valor;
-    return true;
-  }
-
-  // "CMD:RESET" (debe coincidir exactamente)
-  if (strcmp(linea, TEXTO_RESET) == 0) {
+  } else if (strcmp(linea, TEXTO_RESET) == 0) {              // sin parametros: debe coincidir exacto
     orden.tipo = ORDEN_RESET;
-    orden.valor = 0.0;
-    return true;
+  } else if (strcmp(linea, TEXTO_PARO) == 0) {
+    orden.tipo = ORDEN_PARO;
+  } else if (strcmp(linea, TEXTO_REARME) == 0) {
+    orden.tipo = ORDEN_REARME;
+  } else if (empiezaCon(linea, TEXTO_PAGINA)) {
+    float valor;
+    if (leerNumero(linea + strlen(TEXTO_PAGINA), valor)) {
+      orden.tipo = ORDEN_PAGINA;
+      orden.valor = valor;
+    }
+  } else if (empiezaCon(linea, TEXTO_MENSAJE)) {
+    const char *mensaje = linea + strlen(TEXTO_MENSAJE);
+    // Se copia como maximo TAMANO_MENSAJE - 1 caracteres y se cierra a mano con '\0',
+    // porque strncpy NO agrega el '\0' si el texto es mas largo que el limite.
+    strncpy(orden.texto, mensaje, TAMANO_MENSAJE - 1);
+    orden.texto[TAMANO_MENSAJE - 1] = '\0';
+    orden.tipo = ORDEN_MENSAJE;
   }
 
-  return false;   // cualquier otra cosa se descarta
+  return true;
 }
 
 // Constructor: solo guarda datos.
@@ -85,6 +129,10 @@ void ComunicacionSerie::enviarTrama(const Medicion &medicion) {
   Serial.print(medicion.estado);
   Serial.print(F(";ENE:"));
   Serial.print(medicion.energiaMwh, 2);
+  Serial.print(F(";UMB:"));
+  Serial.print(medicion.umbralV, 1);
+  Serial.print(F(";PAR:"));
+  Serial.print(medicion.paro);
   Serial.println();                       // el salto de linea marca el fin de la trama
 }
 
@@ -102,23 +150,42 @@ bool ComunicacionSerie::leerOrden(Orden &orden) {
       int largoRecibido = _largo;
       _largo = 0;                         // se deja listo para la proxima linea
 
-      // Una linea vacia (0) o demasiado larga (TAMANO_LINEA) no sirve y se descarta.
-      if (largoRecibido > 0 && largoRecibido < TAMANO_LINEA) {
+     if (largoRecibido >= TAMANO_LINEA) {
+        // La linea no entro en el arreglo: era un comando mal formado o ruido.
+        orden.tipo = ORDEN_INVALIDA;
+        orden.valor = 0.0;
+        orden.texto[0] = '\0';
+        return true;
+      }
+
+      if (largoRecibido > 0) {
         _linea[largoRecibido] = '\0';     // cierra el texto, como exige el lenguaje C
         if (interpretarLinea(_linea, orden)) {
-          return true;                    // orden valida; lo que falte queda para la proxima llamada
+          return true;                    // lo que falte queda para la proxima llamada
         }
       }
-      continue;                           // linea invalida: se sigue leyendo
+      continue;                           // linea vacia o sin "CMD:": se sigue leyendo
     }
 
     if (_largo < TAMANO_LINEA - 1) {
       _linea[_largo] = c;                 // se guarda el caracter
       _largo++;
     } else {
-      _largo = TAMANO_LINEA;              // no entra: se marca "linea demasiado larga" y se descarta entera
+      _largo = TAMANO_LINEA;              // no entra: se marca "linea demasiado larga"
     }
   }
 
   return false;
+}
+
+// enviarAck(): confirma que la orden se aplico. F() llega como puntero a flash.
+void ComunicacionSerie::enviarAck(const __FlashStringHelper *orden) {
+  Serial.print(F("ACK:"));
+  Serial.println(orden);
+}
+
+// enviarError(): avisa que la orden no se pudo aplicar.
+void ComunicacionSerie::enviarError(const __FlashStringHelper *orden) {
+  Serial.print(F("ERR:"));
+  Serial.println(orden);
 }
