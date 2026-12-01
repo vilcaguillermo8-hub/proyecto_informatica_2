@@ -72,14 +72,15 @@ El espacio del cuadro de Estado general tambien se suma al grafico
 El codigo de la placa esta en la carpeta arduino/planta_eolica
 El Arduino envia una trama por segundo a 9600 baudios con este formato
 
-    HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17
+    HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17;UMB:4.0;PAR:0
 
-De momento solo uso HUM, VTO, POT y TMP porque son las cuatro variables del programa
-Los datos V, I, EST y ENE se descartan hasta que los necesitemos
+HUM, VTO, POT y TMP alimentan las cuatro variables del programa
+V, I, EST, ENE, UMB y PAR se muestran en el pie y los usa la maquina de estados de ControlPlanta.pde
+El Arduino tambien contesta cada orden con ACK:<orden> o ERR:<orden>
 
 POT llega en mW y se muestra en mW directo, sin conversion
-Por eso los umbrales de potencia son 150, 600, 50 y 750 mW
-La maqueta da como maximo unos 640 mW, asi que el rango llega a 800 mW
+Con la carga de 330 ohm la potencia es V*V/330, y los umbrales de POT siguen a la maquina de estados del Arduino: 5 mW, 150 mW, -1 y 190 mW (194 mW son 8 V, donde el Arduino entra en PROTECCION)
+La maqueta da como maximo unos 303 mW (10 V sobre 330 ohm), asi que el rango llega a 320 mW
 
 Si no hay placa, el programa sigue simulando como antes
 Si llega una trama, uso los datos reales
@@ -110,6 +111,7 @@ Si no aparece ningun puerto, la interfaz sigue funcionando con la simulacion
 - Persistencia.pde: lectura y escritura de archivos
 - Serie.pde: lectura del puerto serie y parseo de la trama
 - Interfaz.pde: cabecera, variables, bitacora y pie
+- ControlPlanta.pde: maquina de estados del enlace y envio de ordenes al Arduino
 - MetodosNumericos.pde: GraficoEstadoEuler con el paso de Euler y el historial
 - MetodosNumericosUI.pde: dibuja el grafico sin texto
 - data/configuracion.txt: umbrales que se pueden cambiar sin tocar el codigo
@@ -135,7 +137,12 @@ Si no aparece ningun puerto, la interfaz sigue funcionando con la simulacion
 
 ## Controles
 
-- G: guarda data/bitacora.txt
+- G: agrega los eventos nuevos a data/bitacora.txt (modo append, no pisa lo anterior)
 - C: limpia la bitacora
+- P / R: paro y rearme de la planta (tambien botones PARO y REARME)
+- X: reset de la planta (estado, umbral, paro y energia)
+- + / -: sube o baja el umbral de derivacion 0.5 V
+- 1 / 2 / 3: cambia la pagina de la pantalla OLED
+- M: escribe un mensaje para la OLED (Enter envia, Esc cancela)
 
 El programa corre solo, no hay pausa ni reinicio
