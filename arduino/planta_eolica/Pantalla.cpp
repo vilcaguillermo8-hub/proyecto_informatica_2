@@ -54,6 +54,11 @@ Pantalla::Pantalla(uint8_t direccionI2C) {
 // iniciar(): se llama UNA vez desde setup().
 bool Pantalla::iniciar() {
   Wire.begin();
+#ifdef WIRE_HAS_TIMEOUT
+  // Si el bus I2C se cuelga (por ejemplo un cable flojo), se corta a los 25 ms
+  // en vez de esperar para siempre; asi el resto del programa sigue andando
+  Wire.setWireTimeout(25000, true);
+#endif
 
   // begin() de la libreria NO avisa si la pantalla no esta conectada, asi que
   // se la "llama" antes: endTransmission() devuelve 0 solo si alguien contesto.
