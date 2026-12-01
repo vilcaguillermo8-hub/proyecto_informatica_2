@@ -51,6 +51,7 @@ MaquinaEstados::MaquinaEstados(int pinVerde, int pinAmarillo, int pinRojo) {
   _pinRojo = pinRojo;
   _estado = ESTADO_ESPERA;
   _umbralDerivacionV = TENSION_DERIVACION_V;
+  _paro = false;
 }
 
 // iniciar(): se llama UNA vez desde setup().
@@ -65,6 +66,14 @@ void MaquinaEstados::iniciar() {
 
 // actualizar(): decide el estado. Se llama en cada vuelta de loop().
 void MaquinaEstados::actualizar(float tensionV, float temperaturaC) {
+
+   // Paro ordenado desde Processing: manda sobre todo lo demas.
+   if (_paro) {
+    _estado = ESTADO_PROTECCION;
+    mostrarEstado(_estado, _pinVerde, _pinAmarillo, _pinRojo);
+    return;
+  }
+
   // Condicion de peligro: tiene prioridad sobre todo lo demas, desde cualquier estado.
   bool hayPeligro = (tensionV >= TENSION_MAXIMA_V) || (temperaturaC >= TEMPERATURA_CRITICA_C);
 
@@ -131,5 +140,26 @@ bool MaquinaEstados::establecerUmbralDerivacion(float tensionV) {
 void MaquinaEstados::reiniciar() {
   _estado = ESTADO_ESPERA;
   _umbralDerivacionV = TENSION_DERIVACION_V;
+  _paro = false;
   mostrarEstado(_estado, _pinVerde, _pinAmarillo, _pinRojo);
+}
+
+// activarParo(): atiende CMD:PARO.
+void MaquinaEstados::activarParo() {
+  _paro = true;
+  _estado = ESTADO_PROTECCION;
+  mostrarEstado(_estado, _pinVerde, _pinAmarillo, _pinRojo);
+}
+
+// quitarParo(): atiende CMD:REARME. El estado lo recalcula actualizar().
+void MaquinaEstados::quitarParo() {
+  _paro = false;
+}
+
+bool MaquinaEstados::estaEnParo() {
+  return _paro;
+}
+
+float MaquinaEstados::obtenerUmbralDerivacion() {
+  return _umbralDerivacionV;
 }
