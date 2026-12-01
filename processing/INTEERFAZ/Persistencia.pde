@@ -11,7 +11,11 @@
  * Las lineas vacias y las que empiezan con # se ignoran
  * Devuelve true si pudo aplicar al menos un parametro
  */
- import java.io.*;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+
 boolean persistenciaCargarConfiguracion(EstadoSistema estado) {
   if (estado == null) {
     println("ERROR: estado nulo al cargar configuracion");
