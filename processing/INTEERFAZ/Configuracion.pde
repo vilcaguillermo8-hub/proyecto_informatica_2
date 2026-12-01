@@ -30,6 +30,15 @@ final String PUERTO_SERIE_FORZADO = "";
 // Si pasan tres segundos sin datos, vuelvo a la simulacion
 final long TIEMPO_ESPERA_SERIE_MS = 3000L;
 
+// Cuanto espero la respuesta ACK o ERR del Arduino a una orden
+final long TIEMPO_ESPERA_ACK_MS = 2000L;
+
+// Cuanto sube o baja el umbral de derivacion con las teclas + y -
+final float UMBRAL_PASO_V = 0.5;
+
+// Largo maximo del mensaje para la OLED (el Arduino acepta 21 caracteres)
+final int MAX_MENSAJE = 21;
+
 // Los archivos que leo y escribo estan dentro de la carpeta data
 final String RUTA_CONFIGURACION = "configuracion.txt";
 final String RUTA_BITACORA = "bitacora.txt";
@@ -55,6 +64,8 @@ final int NIVEL_CRITICO = 2;
 final int BOTON_NINGUNO = 0;
 final int BOTON_GUARDAR = 1;
 final int BOTON_LIMPIAR = 2;
+final int BOTON_PARO = 3;
+final int BOTON_REARME = 4;
 
 // Paleta de colores del tema oscuro
 final color COLOR_FONDO = color(9, 15, 28);
