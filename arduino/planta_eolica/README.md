@@ -41,6 +41,8 @@ En cada vuelta de `loop()` (sin `delay()`, nunca se bloquea) el Arduino:
 4. **LEDs:** ánodo (pata larga) al pin, cada uno con su resistencia hacia GND.
 5. **GND común** para todo.
 
+![alt text](image.png)
+
 La resistencia de carga de 330 Ω **no se conecta**: el programa la usa solo para calcular `I = V / R` y `P = V² / R` (constante `RESISTENCIA_CARGA_OHM` en `Config.h`).
 
 ---
