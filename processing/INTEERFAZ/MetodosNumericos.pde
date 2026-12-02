@@ -2,7 +2,7 @@
  * MetodosNumericos.pde
  * Aca aplico el metodo de Euler al estado general del aerogenerador
  * El estado se vuelve un numero continuo para poder graficar su evolucion
- * El objetivo sale del peor nivel de las cuatro variables del generador
+ * El objetivo sale del nivel general de las cuatro variables (ver Logica.pde)
  */
 
 /**

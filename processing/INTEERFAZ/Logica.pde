@@ -54,18 +54,28 @@ void logicaActualizarSimulacion(EstadoSistema estado,
 }
 
 /**
- * El estado general toma el peor nivel de las cuatro variables
- * Asi, si una sola esta en critico, el panel general tambien lo marca
+ * El estado general se calcula con las cuatro variables, con esta prioridad:
+ *   1. Si alguna esta en CRITICO, el general es CRITICO
+ *   2. Si no hay criticas pero alguna esta en BAJO, el general es BAJO
+ *   3. Si todas estan en NORMAL, el general es NORMAL
+ * No alcanza con quedarse con el valor numerico mas grande: BAJO vale 0 y
+ * NORMAL vale 1, asi que BAJO nunca "ganaria" y el grafico no lo mostraria
  */
 int logicaCalcularNivelGeneral(EstadoSistema estado) {
-  int nivel = NIVEL_NORMAL;
+  boolean hayBajo = false;
+
   for (int i = 0; i < estado.variables.length; i++) {
     int nivelVariable = estado.variables[i].obtenerNivel();
-    if (nivelVariable > nivel) {
-      nivel = nivelVariable;
+
+    if (nivelVariable == NIVEL_CRITICO) {
+      return NIVEL_CRITICO;
+    }
+    if (nivelVariable == NIVEL_BAJO) {
+      hayBajo = true;
     }
   }
-  return nivel;
+
+  return hayBajo ? NIVEL_BAJO : NIVEL_NORMAL;
 }
 
 /**
