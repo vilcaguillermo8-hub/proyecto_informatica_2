@@ -4,7 +4,7 @@
   Responsabilidad UNICA: crear los objetos de cada modulo y coordinar el ciclo
       medir -> calcular -> decidir -> comunicar.
   No hace cuentas, no toca pines directamente ni arma texto: todo eso esta en
-  los modulos (Sensores, Aerogenerador, MaquinaEstados, ComunicacionSerie).
+  los modulos (Sensores, Aerogenerador, MaquinaEstados, ComunicacionSerie y Pantalla).
  
   Archivos del proyecto (todos en esta misma carpeta):
     Config.h                    pines, constantes y umbrales
