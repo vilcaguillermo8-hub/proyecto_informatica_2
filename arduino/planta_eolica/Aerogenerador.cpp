@@ -54,15 +54,17 @@ float Aerogenerador::obtenerViento()    { return _vientoMs; }
 // ------------------------------------------------------------------------------
 // potenciaTeoricaMw(): lo maximo que el viento podria dar (limite de Betz).
 //     P = 0.5 * Cp * densidad * area * viento^3
+// Esta funcion estaba pensada para un protipo real de Aerogenerador, se deja para mostrar
 // ------------------------------------------------------------------------------
-float Aerogenerador::potenciaTeoricaMw(float densidadAireKgm3) {
+/*
+  float Aerogenerador::potenciaTeoricaMw(float densidadAireKgm3) {
   float area = PI * RADIO_ROTOR_M * RADIO_ROTOR_M;                 // area barrida por las palas (m2)
   float viento3 = _vientoMs * _vientoMs * _vientoMs;               // viento^3
   float potenciaW = 0.5 * COEFICIENTE_BETZ * densidadAireKgm3 * area * viento3;
 
   return potenciaW * 1000.0;                                       // W -> mW
 }
-
+*/
 // ------------------------------------------------------------------------------
 // acumularEnergia(): energia = potencia x tiempo, sumada en cada intervalo.
 // ------------------------------------------------------------------------------
