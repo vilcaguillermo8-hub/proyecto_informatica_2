@@ -28,18 +28,18 @@ class Aerogenerador {
 
     /**
      * Guarda las nuevas mediciones y recalcula corriente y potencia.
-     * @param tensionV  tension generada, en voltios.
-     * @param vientoMs  velocidad del viento, en m/s.
+     * param tensionV  tension generada, en voltios.
+     * param vientoMs  velocidad del viento, en m/s.
      */
     void actualizar(float tensionV, float vientoMs);
 
-    /** @return ultima tension guardada, en V. */
+    /* return ultima tension guardada, en V. */
     float obtenerTension();
 
-    /** @return corriente calculada (V / R), en mA. */
+    /* return corriente calculada (V / R), en mA. */
     float obtenerCorriente();
 
-    /** @return potencia entregada a la carga (V^2 / R), en mW. */
+    /* return potencia entregada a la carga (V^2 / R), en mW. */
     float obtenerPotencia();
 
     /*return ultimo viento guardado, en m/s. */
