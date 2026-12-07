@@ -8,7 +8,7 @@ Esta es una configuracion inicial, la idea es ir mejorando lo que hagamos
 #include <Arduino.h>  // define A0, A1 y las demas tipos de Arduino
 
 // ------ Pines ------ 
-const int PIN_TENSION       = A0;   // punto medio del divisor 10k/10k (tension generada)
+const int PIN_TENSION       = A0;   // cursor del potenciómetro de 25 kΩ (tension generada)
 const int PIN_VIENTO        = A1;   // cursor del potenciometro (viento simulado)
 const int PIN_DHT           = 2;    // DATA del DHT22 (sensor DIGITAL, no analogico)
 const int PIN_LED_VERDE     = 8;    // estado GENERANDO
@@ -60,4 +60,4 @@ const float TEMPERATURA_CRITICA_C = 50.0;   // desde aca: PROTECCION
 const float HISTERESIS_V          = 0.2;    // margen para que el estado no parpadee
 const float HISTERESIS_TEMP_C = 2.0;   // margen en grados para salir de PROTECCION por temperatura
 
-#endif
+#endif
