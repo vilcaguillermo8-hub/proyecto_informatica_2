@@ -25,7 +25,7 @@ static const float ADC_MAXIMO = 1023.0;
   return valor promedio del conversor, de 0 a 1023.
  */
 static float leerPromedio(int pin) {
-  long suma = 0;   // long: la suma de 10 lecturas (hasta 10230) no entra en un int de 16 bits con signo
+  long suma = 0;   // long: por prudencia, aunque 10230 entra en un int, asi no hay riesgo si se suben las muestras
 
   for (int i = 0; i < MUESTRAS_PROMEDIO; i++) {
     suma += analogRead(pin);
