@@ -55,14 +55,13 @@ class SensorViento {
 
 
 // SensorAmbiente: temperatura y humedad (DHT22); presion opcional (BMP180).
-// Esta clase la escribe el companero encargado del DHT22.
-// Reglas: NO usar delay(); el sensor se lee cada PERIODO_LECTURA_DHT_MS como
+// NO usamos delay(); el sensor se lee cada PERIODO_LECTURA_DHT_MS como
 // minimo; si una lectura falla (NaN) se conserva el ultimo valor valido.
 class SensorAmbiente {
   public:
     /*
-     param pin   pin digital del DATA del DHT22.
-      param tipo  tipo de sensor (22 = DHT22).
+     param pin   pin digital del DATA del DHT11.
+      param tipo  tipo de sensor (11 = DHT11).
      */
     SensorAmbiente(int pin, int tipo);
 
@@ -92,7 +91,7 @@ class SensorAmbiente {
     bool datoValido();
 
   private:
-    // Detalles internos: el companero puede cambiarlos si lo necesita.
+    // Detalles internos
     // Solo la parte `public` es el contrato con el resto del programa.
     int _pin;
     int _tipo;
