@@ -54,7 +54,7 @@ class SensorViento {
 };
 
 
-// SensorAmbiente: temperatura y humedad (DHT22); presion opcional (BMP180).
+// SensorAmbiente: temperatura y humedad (DHT11); presion opcional (BMP180).
 // NO usamos delay(); el sensor se lee cada PERIODO_LECTURA_DHT_MS como
 // minimo; si una lectura falla (NaN) se conserva el ultimo valor valido.
 class SensorAmbiente {
