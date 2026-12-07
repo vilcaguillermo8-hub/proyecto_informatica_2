@@ -41,8 +41,8 @@ void SensorAmbiente::iniciar() {
   }
   _dht->begin();
 
-  // El DHT necesita ~2 s despues de energizarse antes de la primera lectura.
-  // Marcamos "ahora" como la ultima lectura: la primera real ocurre 2 s despues.
+  // El DHT necesita ~1 s despues de energizarse antes de la primera lectura.
+  // Marcamos "ahora" como la ultima lectura: la primera real ocurre 1 s despues.
   _ultimaLecturaMs = millis();
 }
 
