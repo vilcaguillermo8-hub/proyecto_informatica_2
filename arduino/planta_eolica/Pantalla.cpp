@@ -182,7 +182,7 @@ void Pantalla::dibujarResumen(const Medicion &medicion) {
   }
 }
 
-// Pagina 1: grafico de la tension. Cada muestra es una barra de 2 px de ancho.
+// Pagina 1: grafico de la tension. Cada muestra es una barra de 8 px de ancho.
 void Pantalla::dibujarGrafico(const Medicion &medicion) {
   _pantalla->print(F("V "));
   _pantalla->print((int) (MUESTRAS_HISTORIAL * PERIODO_HISTORIAL_MS / 1000UL));   // segundos que abarca el grafico

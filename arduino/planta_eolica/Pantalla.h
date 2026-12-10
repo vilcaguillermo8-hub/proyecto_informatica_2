@@ -6,7 +6,7 @@
 
   La clase muestra tres paginas, que se cambian con CMD:PAGINA=n desde Processing:
       0  resumen: estado, tension, corriente, potencia, energia, viento, temperatura
-      1  grafico de la tension de los ultimos 64 segundos
+      1  grafico de la tension de los ultimos 32 segundos
       2  mensaje de texto que mando Processing (CMD:MENSAJE=...)
 
   Como el resto de las clases (ver SensorAmbiente), el constructor solo guarda
