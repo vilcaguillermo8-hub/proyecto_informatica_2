@@ -6,18 +6,11 @@
 // Nombre del sistema que se muestra en la cabecera
 final String IDENTIFICADOR_SISTEMA = "AERO-01";
 
-// Tamaño de la ventana
-final int ANCHO_VENTANA = 1280;
-final int ALTO_VENTANA = 800;
-
 // Cuantos cuadros por segundo dibuja Processing
 final int CUADROS_POR_SEGUNDO = 30;
 
 // Cada cuantos cuadros tomo una lectura nueva
 final int CUADROS_POR_LECTURA = 12;
-
-// Probabilidad de que una lectura de un salto grande en vez de caminar un paso
-final float PROBABILIDAD_EVENTO_ALEATORIO = 0.045;
 
 // Velocidad del puerto serie, tiene que coincidir con Config.h de Arduino
 final int BAUDIOS_SERIE = 9600;
@@ -33,7 +26,7 @@ final long TIEMPO_ESPERA_SERIE_MS = 3000L;
 // Cuanto espero la respuesta ACK o ERR del Arduino a una orden
 final long TIEMPO_ESPERA_ACK_MS = 2000L;
 
-// Cuanto sube o baja el umbral de derivacion con las teclas + y -
+// Cuanto sube o baja el umbral de derivacion con los botones UMBRAL + y -
 final float UMBRAL_PASO_V = 0.5;
 
 // Largo maximo del mensaje para la OLED (el Arduino acepta 21 caracteres)
@@ -48,24 +41,25 @@ final String RUTA_BITACORA = "bitacora.txt";
 final int CAPACIDAD_MAXIMA_BITACORA = 60;
 
 // Cuantas lineas del log se ven en la bitacora reducida
-// Este proyecto deja espacio abajo para el grafico del estado general
+// Se deja espacio abajo para el grafico del estado general
 final int MAX_EVENTOS_VISIBLES = 6;
 
 // Cuantas muestras del estado general guarda el grafico de Euler
 // Con 0.4 s por lectura se ven unos 19 segundos de historia
 final int CANTIDAD_MUESTRAS_ESTADO = 48;
 
+// Cuantas variables se monitorean: HUM, VTO, POT y TMP
+final int CANTIDAD_VARIABLES = 4;
+
+// Alto de la franja de abajo (estado del enlace y botones)
+final float ALTO_PIE = 112.0;
+
 // Los tres estados que puede tener una variable
+// Los numeros sirven tambien como posicion en los arreglos de abajo
 final int NIVEL_BAJO = 0;
 final int NIVEL_NORMAL = 1;
 final int NIVEL_CRITICO = 2;
-
-// Codigos que devuelve la funcion que detecta el boton presionado
-final int BOTON_NINGUNO = 0;
-final int BOTON_GUARDAR = 1;
-final int BOTON_LIMPIAR = 2;
-final int BOTON_PARO = 3;
-final int BOTON_REARME = 4;
+final String[] TEXTO_NIVEL = { "BAJO", "NORMAL", "CRITICO" };
 
 // Paleta de colores del tema oscuro
 final color COLOR_FONDO = color(9, 15, 28);
@@ -78,3 +72,7 @@ final color COLOR_NORMAL = color(45, 212, 167);
 final color COLOR_BAJO = color(245, 185, 66);
 final color COLOR_CRITICO = color(255, 92, 108);
 final color COLOR_ACENTO = color(76, 141, 255);
+
+// Un color por nivel, en el mismo orden que los niveles (BAJO, NORMAL, CRITICO)
+// Tiene que ir despues de los colores de arriba porque los usa al crearse
+final color[] COLOR_NIVEL = { COLOR_BAJO, COLOR_NORMAL, COLOR_CRITICO };

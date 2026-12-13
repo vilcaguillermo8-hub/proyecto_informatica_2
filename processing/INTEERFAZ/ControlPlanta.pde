@@ -1,7 +1,7 @@
 /**
  * ControlPlanta.pde
- * Aca esta la maquina de estados de Processing y los controles que mandan
- * ordenes al Arduino (comunicacion bidireccional)
+ * Aca esta la maquina de estados de Processing y el envio de ordenes al Arduino
+ * (comunicacion bidireccional). Las ordenes las disparan los botones de Botones.pde
  *
  * Maquina de estados del enlace con la planta
  *   SIN_ENLACE   no llegan tramas (placa desconectada o sin datos)
@@ -23,6 +23,7 @@
 final int CP_SIN_ENLACE = 0;
 final int CP_AUTOMATICO = 1;
 final int CP_PARO = 2;
+final String[] NOMBRE_ENLACE = { "SIN ENLACE", "AUTOMATICO", "PARO" };
 
 class ControlPlanta {
   int estado = CP_SIN_ENLACE;
@@ -39,7 +40,7 @@ class ControlPlanta {
   // Ultimo resultado, se muestra en el pie
   String ultimoResultado = "Sin ordenes enviadas";
 
-  // Modo de escritura del mensaje para la OLED (tecla M)
+  // Modo de escritura del mensaje para la OLED (boton MENSAJE)
   boolean escribiendo = false;
   String borrador = "";
 
@@ -81,34 +82,26 @@ class ControlPlanta {
   }
 
   String nombreEstado() {
-    if (estado == CP_AUTOMATICO) {
-      return "AUTOMATICO";
-    }
-    if (estado == CP_PARO) {
-      return "PARO";
-    }
-    return "SIN ENLACE";
+    return NOMBRE_ENLACE[estado];
   }
 
   /**
    * Manda una linea al Arduino y anota que queda esperando su respuesta
-   * Devuelve false si no se pudo enviar
    */
-  boolean enviarOrden(String nombre, String linea) {
+  void enviarOrden(String nombre, String linea) {
     if (puertoSerie == null || estado == CP_SIN_ENLACE) {
       ultimoResultado = "No se envio " + nombre + ": sin enlace";
       registrarEvento(NIVEL_BAJO, ultimoResultado);
-      return false;
+      return;
     }
 
     puertoSerie.write(linea + "\n");
     ordenPendiente = nombre;
     enviadaMs = millis();
     ultimoResultado = "Enviada " + nombre + ", esperando respuesta";
-    return true;
   }
 
-  // Ordenes simples. Las que no tienen sentido en el estado actual se descartan aca
+  // Las ordenes que no tienen sentido en el estado actual se descartan aca
   void pedirParo() {
     if (estado == CP_PARO) {
       ultimoResultado = "La planta ya esta en paro";
@@ -125,29 +118,10 @@ class ControlPlanta {
     enviarOrden("REARME", "CMD:REARME");
   }
 
-  void pedirReset() {
-    enviarOrden("RESET", "CMD:RESET");
-  }
-
-  /**
-   * Pide un nuevo umbral de derivacion
-   * str() usa punto decimal siempre, que es lo que espera el Arduino
-   */
-  void pedirUmbral(float voltios) {
-    enviarOrden("UMBRAL", "CMD:UMBRAL=" + str(voltios));
-  }
-
-  // Sube o baja el umbral que informa el Arduino
+  // Sube o baja el umbral de derivacion que informa el Arduino
+  // str() usa punto decimal siempre, que es lo que espera el Arduino
   void cambiarUmbral(float paso) {
-    pedirUmbral(umbralSerieV + paso);
-  }
-
-  void pedirPagina(int pagina) {
-    enviarOrden("PAGINA", "CMD:PAGINA=" + pagina);
-  }
-
-  void pedirMensaje(String texto) {
-    enviarOrden("MENSAJE", "CMD:MENSAJE=" + texto);
+    enviarOrden("UMBRAL", "CMD:UMBRAL=" + str(umbralSerieV + paso));
   }
 
   /**
@@ -173,46 +147,36 @@ class ControlPlanta {
   }
 
   /**
-   * Atiende una tecla. Devuelve true si la consumio, para que keyPressed
-   * no la use tambien para otra cosa (por ejemplo G y C de la bitacora)
+   * Boton MENSAJE: la primera vez abre la escritura; las siguientes la cierran
+   * Si hay texto escrito lo envia, y si no hay nada cancela
    */
-  boolean procesarTecla(char tecla, int codigo) {
-    if (escribiendo) {
-      procesarEscritura(tecla, codigo);
-      return true;
-    }
-
-    char t = Character.toLowerCase(tecla);
-    if (t == 'p') {
-      pedirParo();
-    } else if (t == 'r') {
-      pedirRearme();
-    } else if (t == 'x') {
-      pedirReset();
-    } else if (t == '+' || t == '=') {
-      cambiarUmbral(UMBRAL_PASO_V);
-    } else if (t == '-') {
-      cambiarUmbral(-UMBRAL_PASO_V);
-    } else if (t == '1' || t == '2' || t == '3') {
-      pedirPagina(t - '1');          // '1' -> pagina 0, '2' -> 1, '3' -> 2
-    } else if (t == 'm') {
+  void alternarMensaje() {
+    if (!escribiendo) {
       escribiendo = true;
       borrador = "";
-    } else {
-      return false;
+      return;
     }
-    return true;
+    if (borrador.length() > 0) {
+      enviarOrden("MENSAJE", "CMD:MENSAJE=" + borrador);
+    }
+    escribiendo = false;
+  }
+
+  // Texto que muestra el boton MENSAJE segun lo que se este haciendo
+  String etiquetaMensaje() {
+    if (!escribiendo) {
+      return "MENSAJE OLED";
+    }
+    return borrador.length() > 0 ? "ENVIAR" : "CANCELAR";
   }
 
   /**
    * Edita el texto del mensaje: Enter envia, Esc cancela, Backspace borra
+   * Es lo unico que se hace con el teclado, porque no se puede escribir con un boton
    */
-  void procesarEscritura(char tecla, int codigo) {
+  void escribirTecla(char tecla) {
     if (tecla == ENTER || tecla == RETURN) {
-      if (borrador.length() > 0) {
-        pedirMensaje(borrador);
-      }
-      escribiendo = false;
+      alternarMensaje();
     } else if (tecla == ESC) {
       escribiendo = false;
     } else if (tecla == BACKSPACE) {

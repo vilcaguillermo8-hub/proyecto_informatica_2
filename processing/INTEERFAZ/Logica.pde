@@ -7,18 +7,10 @@
 /**
  * Actualiza todas las variables en un paso de tiempo
  * Lo llamo desde draw(), pero solo hace algo cada CUADROS_POR_LECTURA cuadros
- * Si hay datos serie recientes los uso, si no genero lecturas simuladas
+ * Si hay datos serie recientes los uso, si no pido lecturas a Simulacion.pde
  * Al final le paso el estado general al grafico de Euler
  */
-void logicaActualizarSimulacion(EstadoSistema estado,
-                                ListaEnlazadaEventos bitacora,
-                                GraficoEstadoEuler grafico) {
-  // Si me pasan datos nulos, salgo para no cortar el dibujo a mitad
-  if (estado == null || bitacora == null || grafico == null) {
-    println("ERROR: estado o bitacora nulos");
-    return;
-  }
-
+void logicaActualizar(EstadoSistema estado, GraficoEstadoEuler grafico) {
   // El resto de los cuadros solo dibuja, no genera lecturas nuevas
   if (frameCount % CUADROS_POR_LECTURA != 0) {
     return;
@@ -30,19 +22,19 @@ void logicaActualizarSimulacion(EstadoSistema estado,
 
   if (modoReal) {
     serieAplicarMedicion(estado);
+  } else {
+    simulacionLeer(estado);
   }
 
+  // Comparo el nivel nuevo contra el anterior
+  // Solo escribo en la bitacora cuando hay un cambio, no en cada lectura
   for (int i = 0; i < estado.variables.length; i++) {
     VariableMonitorizada variable = estado.variables[i];
-    if (!modoReal) {
-      variable.simularLectura();
-    }
-
-    // Comparo el nivel nuevo contra el anterior
-    // Solo escribo en la bitacora cuando hay un cambio, no en cada lectura
     int nivelActual = variable.obtenerNivel();
+
     if (nivelActual != estado.nivelAnterior[i]) {
-      registrarCambioDeNivel(variable, nivelActual, bitacora);
+      registrarEvento(nivelActual, variable.nombre + " -> " + TEXTO_NIVEL[nivelActual]
+                      + " (" + variable.formatearValor() + " " + variable.unidad + ")");
       estado.nivelAnterior[i] = nivelActual;
     }
   }
@@ -79,36 +71,12 @@ int logicaCalcularNivelGeneral(EstadoSistema estado) {
 }
 
 /**
- * Arma el mensaje cuando una variable cambia de nivel
- * Incluye el nombre, el nivel nuevo y el valor con su unidad
- */
-void registrarCambioDeNivel(VariableMonitorizada variable, int nivelNuevo,
-                            ListaEnlazadaEventos bitacora) {
-  String mensaje = variable.nombre + " -> " + textoNivel(nivelNuevo)
-                 + " (" + variable.formatearValor() + " " + variable.unidad + ")";
-  bitacora.agregar(new RegistroEvento(nivelNuevo, mensaje));
-}
-
-/**
  * Guarda un evento en la bitacora y lo muestra en la consola
  * Lo uso tanto para cambios de nivel como para acciones del operador
  */
 void registrarEvento(int nivel, String texto) {
-  println("[" + textoNivel(nivel) + "] " + texto);
+  println("[" + TEXTO_NIVEL[nivel] + "] " + texto);
   if (bitacoraEventos != null) {
     bitacoraEventos.agregar(new RegistroEvento(nivel, texto));
   }
-}
-
-/**
- * Traduce los numeros de nivel a texto para poder mostrarlos
- */
-String textoNivel(int nivel) {
-  if (nivel == NIVEL_CRITICO) {
-    return "CRITICO";
-  }
-  if (nivel == NIVEL_BAJO) {
-    return "BAJO";
-  }
-  return "NORMAL";
 }
