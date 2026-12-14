@@ -51,6 +51,15 @@ final int CANTIDAD_MUESTRAS_ESTADO = 48;
 // Cuantas variables se monitorean: HUM, VTO, POT y TMP
 final int CANTIDAD_VARIABLES = 4;
 
+// Umbrales de potencia como fraccion de PPR: la potencia que entrega la carga a la
+// tension de proteccion (V*V/R). El Arduino la informa en cada trama (campo PPR)
+// Con la carga de 330 ohm, PPR vale 193.9 mW y salen los umbrales de siempre: 5, 150 y 190 mW
+// Si cambia la carga, los umbrales se recalculan solos
+final float POT_FRACCION_BAJO = 0.0257;          // debajo de esto casi no hay generacion
+final float POT_FRACCION_NORMAL_ALTO = 0.774;    // arriba de esto ya se acerca a PROTECCION
+final float POT_FRACCION_CRITICO_ALTO = 0.979;   // desde aca el Arduino esta por proteger
+final float POT_FRACCION_MAXIMO = 1.65;          // tope del medidor de potencia
+
 // Alto de la franja de abajo (estado del enlace y botones)
 final float ALTO_PIE = 112.0;
 
