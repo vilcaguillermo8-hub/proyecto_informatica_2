@@ -139,6 +139,7 @@ boolean serieProcesarTrama(String trama) {
       paroSerie = (round(numero) == 1) ? 1 : 0;
     } else if (clave.equals("PPR")) {
       potenciaProteccionSerieMw = numero;
+    }
   }
 
   for (int j = 0; j < CANTIDAD_VARIABLES; j++) {
