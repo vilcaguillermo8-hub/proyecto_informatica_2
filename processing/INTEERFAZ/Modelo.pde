@@ -86,6 +86,27 @@ class VariableMonitorizada {
     return true;
   }
 
+  // Cambia los cuatro limites y el maximo del rango de una sola vez
+  // Tiene que ser todo junto: con establecerUmbral() de a uno el orden puede quedar
+  // invalido a mitad de camino (por ejemplo normalAlto mas grande que criticoAlto)
+  // y el cambio se rechazaria. Si los datos no sirven, no toca nada y devuelve false
+  boolean reescalar(float bajo, float normalAlto, float criticoBajo, float criticoAlto,
+                    float nuevoMaximo) {
+    // Es el mismo chequeo de orden que hace establecerUmbral()
+    if (!(criticoBajo <= bajo && bajo < normalAlto && normalAlto <= criticoAlto)
+        || nuevoMaximo <= minimo) {
+      println("ERROR: escala invalida en " + identificador);
+      return false;
+    }
+    limiteBajo = bajo;
+    limiteNormalAlto = normalAlto;
+    limiteCriticoBajo = criticoBajo;
+    limiteCriticoAlto = criticoAlto;
+    maximo = nuevoMaximo;
+    establecerValor(valor);   // el valor actual tiene que entrar en el rango nuevo
+    return true;
+  }
+
   // Primero miro los extremos criticos, despues los de bajo
   // Si no cumple ninguno, el valor queda como normal
   int obtenerNivel() {
@@ -179,6 +200,10 @@ class EstadoSistema {
   int[] nivelAnterior = null;
   int nivelGeneral = NIVEL_NORMAL;
 
+  // Ultimo PPR (potencia a la tension de proteccion) con el que se calibro la potencia
+  // Vale 0 hasta que llegue el primero: mientras tanto rigen los umbrales de arriba
+  float potenciaProteccionMw = 0.0;
+
   EstadoSistema(String id) {
     identificador = id;
 
@@ -222,5 +247,26 @@ class EstadoSistema {
       }
     }
     return null;
+  }
+
+  // Recalcula los umbrales y el tope del medidor de potencia a partir de PPR, la potencia
+  // que entrega la carga a la tension de proteccion (V*V/R, la informa el Arduino)
+  // Devuelve true solo si hubo un cambio, para que quien llama lo anote en la bitacora
+  boolean calibrarPotencia(float potenciaProteccion) {
+    // PPR invalido o casi igual al anterior: no hay nada que hacer
+    if (potenciaProteccion <= 0.0 || abs(potenciaProteccion - potenciaProteccionMw) < 0.5) {
+      return false;
+    }
+
+    VariableMonitorizada potencia = obtenerVariablePorPrefijo("POT");
+    boolean hecho = potencia.reescalar(POT_FRACCION_BAJO * potenciaProteccion,
+                                       POT_FRACCION_NORMAL_ALTO * potenciaProteccion,
+                                       -1.0,
+                                       POT_FRACCION_CRITICO_ALTO * potenciaProteccion,
+                                       POT_FRACCION_MAXIMO * potenciaProteccion);
+    if (hecho) {
+      potenciaProteccionMw = potenciaProteccion;
+    }
+    return hecho;
   }
 }
