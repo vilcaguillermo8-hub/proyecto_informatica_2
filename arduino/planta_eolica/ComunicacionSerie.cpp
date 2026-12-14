@@ -136,6 +136,8 @@ void ComunicacionSerie::enviarTrama(const Medicion &medicion) {
   Serial.print(medicion.umbralV, 1);
   Serial.print(F(";PAR:"));
   Serial.print(medicion.paro);
+  Serial.print(F(";PPR:"));
+  Serial.print(medicion.potenciaProteccionMw, 1);
   Serial.println();                       // el salto de linea marca el fin de la trama
 }
 
