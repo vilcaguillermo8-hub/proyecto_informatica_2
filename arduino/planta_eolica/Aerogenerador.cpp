@@ -38,9 +38,9 @@ void Aerogenerador::actualizar(float tensionV, float vientoMs) {
 
   // Ley de Ohm sobre la carga conocida: I = V / R  (se multiplica por 1000: A -> mA)
   _corrienteMa = tensionV / _resistenciaCargaOhm * 1000.0;
-
-  // P = V^2 / R  (se multiplica por 1000: W -> mW)
-  _potenciaMw = tensionV * tensionV / _resistenciaCargaOhm * 1000.0;
+  
+  // P = V^2 / R (la formula esta en potenciaATension, para tenerla en un solo lugar)
+  _potenciaMw = potenciaATension(tensionV);
 }
 
 // ------------------------------------------------------------------------------
@@ -65,6 +65,14 @@ float Aerogenerador::obtenerViento()    { return _vientoMs; }
   return potenciaW * 1000.0;                                       // W -> mW
 }
 */
+
+// ------------------------------------------------------------------------------
+// potenciaATension(): P = V^2 / R, en mW. No guarda nada: solo calcula.
+// ------------------------------------------------------------------------------
+float Aerogenerador::potenciaATension(float tensionV) {
+  return tensionV * tensionV / _resistenciaCargaOhm * 1000.0;   // W -> mW
+}
+
 // ------------------------------------------------------------------------------
 // acumularEnergia(): energia = potencia x tiempo, sumada en cada intervalo.
 // ------------------------------------------------------------------------------
