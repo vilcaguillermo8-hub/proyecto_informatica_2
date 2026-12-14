@@ -190,6 +190,7 @@ Medicion armarMedicion() {
   medicion.umbralV     = maquina.obtenerUmbralDerivacion();
   medicion.estado      = (int) maquina.obtenerEstado();
   medicion.paro        = maquina.estaEnParo() ? 1 : 0;
+  medicion.potenciaProteccionMw = aerogenerador.potenciaATension(TENSION_MAXIMA_V);
 
   return medicion;
 }
