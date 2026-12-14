@@ -1,9 +1,9 @@
 /**
  * Serie.pde
  * Aca conecto Processing con el Arduino de la carpeta arduino/planta_eolica
- * El Arduino manda una trama por segundo con diez datos
+ * El Arduino manda una trama por segundo con once datos
  * HUM, VTO, POT y TMP son obligatorios (alimentan las cuatro variables)
- * V, I, EST, ENE, UMB y PAR son opcionales: si faltan, se queda el ultimo valor
+ * V, I, EST, ENE, UMB, PPR y PAR son opcionales: si faltan, se queda el ultimo valor
  * Tambien llegan lineas ACK:<orden> y ERR:<orden>, que son las respuestas del
  * Arduino a las ordenes de ControlPlanta.pde
  * Si dejan de llegar tramas, la simulacion (Simulacion.pde) sigue como respaldo
@@ -25,6 +25,7 @@ int estadoSerie = 0;            // 0 ESPERA, 1 GENERANDO, 2 DERIVACION, 3 PROTEC
 float energiaSerieMwh = 0.0;
 float umbralSerieV = 4.0;       // umbral de derivacion que usa el Arduino
 int paroSerie = 0;              // 1 si la planta esta en paro
+float potenciaProteccionSerieMw = 0.0;   // PPR: mW que da la carga a la tension de proteccion (0 = no informado)
 
 final String[] NOMBRE_ESTADO_ARDUINO = { "ESPERA", "GENERANDO", "DERIVACION", "PROTECCION" };
 
@@ -89,7 +90,7 @@ void serialEvent(Serial puerto) {
 
 /**
  * Separo la trama por punto y coma, por ejemplo
- * HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17;UMB:4.0;PAR:0
+ * HUM:48;VTO:8.5;POT:250;TMP:24;V:5.0;I:50;EST:1;ENE:4.17;UMB:4.0;PAR:0;PPR:193.9
  * Las cuatro primeras claves son obligatorias y se buscan por el identificador
  * de cada variable; las claves que no conozco se ignoran
  * Devuelvo false si falta alguna obligatoria o si algun numero no sirve
@@ -136,7 +137,8 @@ boolean serieProcesarTrama(String trama) {
       umbralSerieV = numero;
     } else if (clave.equals("PAR")) {
       paroSerie = (round(numero) == 1) ? 1 : 0;
-    }
+    } else if (clave.equals("PPR")) {
+      potenciaProteccionSerieMw = numero;
   }
 
   for (int j = 0; j < CANTIDAD_VARIABLES; j++) {
@@ -164,6 +166,10 @@ boolean serieHayDatosRecientes() {
  * lean siempre los mismos objetos, vengan de la placa o de la simulacion
  */
 void serieAplicarMedicion(EstadoSistema estado) {
+  if (estado.calibrarPotencia(potenciaProteccionSerieMw)) {
+    registrarEvento(NIVEL_NORMAL, "Umbrales de potencia ajustados a la carga: "
+                    + nf(potenciaProteccionSerieMw, 0, 1) + " mW a la tension de proteccion");
+  }
   for (int i = 0; i < estado.variables.length; i++) {
     estado.variables[i].establecerValor(medidasSerie[i]);
   }
