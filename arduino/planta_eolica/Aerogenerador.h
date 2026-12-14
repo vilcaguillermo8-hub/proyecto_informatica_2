@@ -42,6 +42,15 @@ class Aerogenerador {
     /* return potencia entregada a la carga (V^2 / R), en mW. */
     float obtenerPotencia();
 
+    /*
+      Potencia que la carga entregaria a una tension dada: P = V^2 / R.
+      Sirve para saber cuantos mW corresponden a la tension de proteccion sin
+      repetir la formula afuera. No cambia ningun dato guardado.
+     param tensionV  tension de la que se quiere conocer la potencia, en V.
+     return potencia en mW.
+    */
+    float potenciaATension(float tensionV);
+
     /*return ultimo viento guardado, en m/s. */
     float obtenerViento();
 
