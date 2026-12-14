@@ -49,6 +49,7 @@ struct Medicion {
   float umbralV;       // V, umbral de derivacion en uso
   int estado;          // 0 a 3, ver EstadoPlanta en MaquinaEstados.h
   int paro;            // 1 si la planta esta en paro, 0 si no
+  float potenciaProteccionMw;   // mW que entrega la carga a la tension de proteccion (campo PPR)
 };
 
 /* Tipos de orden que puede mandar Processing. */
